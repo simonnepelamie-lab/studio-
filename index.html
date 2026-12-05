@@ -133,18 +133,15 @@ function initUI() {
     `;
     container.appendChild(div);
     
-    // Event listeners pour sauvegarder les modifications en direct
     document.getElementById(`prompt_${index}`).addEventListener('input', (e) => appData.scenes[index].prompt = e.target.value);
     document.getElementById(`dialogue_${index}`).addEventListener('input', (e) => appData.scenes[index].dialogue = e.target.value);
   });
 
-  // Restaurer les autres champs
   document.getElementById('apiKeyInput').value = appData.apiKey || localStorage.getItem('agnes_api_key') || "";
   document.getElementById('styleSelect').value = appData.style || document.getElementById('styleSelect').value;
   document.getElementById('projectName').value = appData.projectName;
 }
 
-// Sauvegarde Locale
 document.getElementById('saveProjectBtn').addEventListener('click', () => {
   appData.apiKey = document.getElementById('apiKeyInput').value;
   appData.style = document.getElementById('styleSelect').value;
@@ -155,7 +152,6 @@ document.getElementById('saveProjectBtn').addEventListener('click', () => {
   alert("✅ Projet sauvegardé dans le navigateur !");
 });
 
-// Charger le projet au démarrage
 const savedData = localStorage.getItem('agnes_project_data');
 if (savedData) {
   try {
@@ -190,6 +186,33 @@ function checkReady() {
 }
 
 /* ============================================================
+   FONCTION D'UPLOAD PUBLIC (NOUVEAU)
+   ============================================================ */
+async function uploadImageToPublicUrl(base64Data) {
+  // Convertir le base64 en fichier Blob
+  const res = await fetch(base64Data);
+  const blob = await res.blob();
+  
+  const formData = new FormData();
+  formData.append('file', blob, 'reference.jpg');
+  
+  // Envoi vers le serveur gratuit tmpfiles.org
+  const uploadRes = await fetch('https://tmpfiles.org/api/v1/upload', {
+    method: 'POST',
+    body: formData
+  });
+  
+  if (!uploadRes.ok) throw new Error("Erreur lors de l'upload de l'image");
+  const data = await uploadRes.json();
+  
+  // Transformer l'URL pour avoir le lien direct de l'image
+  let directUrl = data.data.url.replace('http://', 'https://');
+  directUrl = directUrl.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+  
+  return directUrl;
+}
+
+/* ============================================================
    GENERATION DES CLIPS
    ============================================================ */
 document.getElementById('generateBtn').addEventListener('click', async () => {
@@ -206,15 +229,29 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
   
   const results = [];
   let ffmpegFiles = [];
+  let publicImageUrl = "";
 
+  // 1. Upload de la photo une seule fois pour toute la série
+  try {
+    updateStatus(`Préparation de la photo de référence...`);
+    publicImageUrl = await uploadImageToPublicUrl(photoBase64);
+    console.log("Image en ligne :", publicImageUrl);
+  } catch (err) {
+    updateStatus(`❌ Erreur d'envoi de la photo : ${err.message}`);
+    isGenerating = false;
+    document.getElementById('generateBtn').disabled = false;
+    return;
+  }
+
+  // 2. Génération des 5 scènes
   for (let i = 0; i < appData.scenes.length; i++) {
     const scene = appData.scenes[i];
-    updateStatus(`Génération de la scène ${i+1}/${NUM_SCENES}...`);
+    updateStatus(`Génération de la scène ${i+1}/${NUM_SCENES}... (Patientez)`);
     
     const fullPrompt = `${stylePrompt} ${scene.prompt}`;
     
     try {
-      const videoUrl = await generateClip(apiKey, fullPrompt, CLIP_DURATION);
+      const videoUrl = await generateClip(apiKey, fullPrompt, CLIP_DURATION, publicImageUrl);
       results.push({ index: i, url: videoUrl, dialogue: scene.dialogue });
       
       document.getElementById('clipList').innerHTML += `
@@ -224,13 +261,11 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
         </div>`;
       
       ffmpegFiles.push(`file 'scene${i+1}.mp4'`);
-      
-      // Aperçu du dernier clip généré
       renderVideoPreview(videoUrl, scene.dialogue);
       
     } catch (err) {
       updateStatus(`❌ Erreur Scène ${i+1} : ${err.message}`);
-      document.getElementById('clipList').innerHTML += `<div style="color:#ff6b6b">❌ Scène ${i+1} : Échec</div>`;
+      document.getElementById('clipList').innerHTML += `<div style="color:#ff6b6b">❌ Scène ${i+1} : Échec (${err.message})</div>`;
     }
   }
 
@@ -238,7 +273,6 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
   document.getElementById('generateBtn').disabled = false;
   isGenerating = false;
 
-  // Préparer la commande FFmpeg
   document.getElementById('ffmpegCmd').innerText = `ffmpeg -f concat -safe 0 -i liste.txt -c copy video_finale.mp4\n\n# (Créez un fichier 'liste.txt' avec ces lignes :)\n${ffmpegFiles.join('\n')}`;
 });
 
@@ -247,9 +281,9 @@ function updateStatus(msg) {
 }
 
 /* ============================================================
-   APPEL API AGNES
+   APPEL API AGNES (MODIFIÉ POUR UTILISER L'URL)
    ============================================================ */
-async function generateClip(apiKey, prompt, seconds) {
+async function generateClip(apiKey, prompt, seconds, imageUrl) {
   const createRes = await fetch(`${BASE_URL}/v1/videos`, {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -260,18 +294,23 @@ async function generateClip(apiKey, prompt, seconds) {
       mode: 'reference',
       size: '720P',
       aspect_ratio: '9:16',
-      images: [photoBase64]
+      images: [imageUrl] // <--- On envoie le lien HTTP au lieu du base64
     })
   });
 
-  if (!createRes.ok) throw new Error(`API Erreur (${createRes.status})`);
+  if (!createRes.ok) {
+    const errorBody = await createRes.text();
+    throw new Error(`API (${createRes.status})`);
+  }
+  
   const data = await createRes.json();
-  const videoId = data.video_id;
-  if (!videoId) throw new Error("Pas de video_id");
+  const videoId = data.video_id || data.id;
+  if (!videoId) throw new Error("Pas de video_id retourné");
 
-  // Polling
-  for (let attempt = 0; attempt < 120; attempt++) {
+  // Attente de la génération (Polling)
+  for (let attempt = 0; attempt < 150; attempt++) {
     await new Promise(r => setTimeout(r, 3000));
+    
     const pollRes = await fetch(`${BASE_URL}/agnesapi?video_id=${videoId}&model_name=${MODEL}`, {
       headers: { 'Authorization': `Bearer ${apiKey}` }
     });
@@ -280,9 +319,9 @@ async function generateClip(apiKey, prompt, seconds) {
     const pollData = await pollRes.json();
     
     if (pollData.status === 'completed' && pollData.url) return pollData.url;
-    if (pollData.status === 'failed') throw new Error("Génération échouée côté serveur");
+    if (pollData.status === 'failed') throw new Error("Échec côté serveur");
   }
-  throw new Error("Timeout");
+  throw new Error("Timeout de génération");
 }
 
 /* ============================================================
@@ -299,16 +338,14 @@ function renderVideoPreview(url, dialogue) {
   `;
 }
 
-// Synthèse vocale (Web Speech API)
 function playWithVoice(text) {
   if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel(); // Stoppe la voix précédente
+    window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'fr-FR';
-    utterance.rate = 1.0; // Vitesse normale
+    utterance.rate = 1.0;
     utterance.pitch = 1.0;
     
-    // Chercher une voix française de bonne qualité
     const voices = window.speechSynthesis.getVoices();
     const frVoice = voices.find(v => v.lang === 'fr-FR' && v.name.includes('Google')) || voices.find(v => v.lang.startsWith('fr'));
     if (frVoice) utterance.voice = frVoice;
@@ -319,7 +356,6 @@ function playWithVoice(text) {
   }
 }
 
-// Charger les voix au démarrage
 if ('speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
 }
