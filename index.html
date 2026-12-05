@@ -44,11 +44,9 @@
   </div>
   <div class="sub">Projet : <input type="text" id="projectName" value="Mon Épisode 1" style="width:auto; display:inline-block; padding:4px 8px; font-size:.8rem;"></div>
 
-  <!-- CONFIG API -->
   <label>🔑 Clé API Agnes (sauvegardée localement)</label>
   <input type="password" id="apiKeyInput" placeholder="Colle ta clé API ici...">
 
-  <!-- PHOTO DE REFERENCE -->
   <label>📸 Photo de référence (Personnage principal)</label>
   <input type="file" id="photoInput" accept="image/*" style="padding:10px; background:#12121f; border:1px dashed var(--border); border-radius:8px; width:100%;">
   <div id="photoPreview" style="margin-top:8px; display:none;">
@@ -56,7 +54,6 @@
     <span style="font-size:0.8rem; color:#4caf50; margin-left:8px;">✅ Photo prête</span>
   </div>
 
-  <!-- STYLE -->
   <label>🎨 Style de l'animation</label>
   <select id="styleSelect">
     <option value="3D Pixar animation style, highly detailed textures, realistic hair, soft cinematic lighting, expressive faces, mixed-race African/European characters, warm sunset colors, seaside promenade, bougainvillea flowers.">3D Type Pixar / Métis (Tes images)</option>
@@ -66,7 +63,6 @@
 
   <hr style="border-color:var(--border); margin:20px 0;">
 
-  <!-- SCENES ET DIALOGUES -->
   <div id="scenesContainer">
     <!-- Généré par JS -->
   </div>
@@ -75,23 +71,19 @@
   <div id="status">En attente de la photo et de la clé API...</div>
 </div>
 
-<!-- RESULTATS -->
 <div class="card" id="resultCard" style="display:none;">
   <h2 style="font-size:1.1rem; color:var(--accent); margin-top:0;">🎞️ Résultats (Clips de 12s)</h2>
   <div class="preview-area" id="previewArea"></div>
   <div class="clip-list" id="clipList"></div>
   
   <div style="margin-top:16px; padding:12px; background:#12121f; border-radius:8px;">
-    <p style="font-size:0.85rem; margin:0 0 8px;">💡 <b>Assemblage final (60s) :</b> Télécharge les clips, mets-les dans un dossier, et utilise la commande FFmpeg ci-dessous (ou utilise CapCut).</p>
+    <p style="font-size:0.85rem; margin:0 0 8px;">💡 <b>Assemblage final (60s) :</b> Télécharge les clips et utilise un logiciel comme CapCut.</p>
     <code id="ffmpegCmd" style="display:block; background:#000; padding:8px; border-radius:4px; font-size:0.75rem; word-break:break-all; color:#a5d6a7; margin-bottom:8px;"></code>
     <button class="btn btn-secondary btn-small" onclick="navigator.clipboard.writeText(document.getElementById('ffmpegCmd').innerText)">📋 Copier la commande FFmpeg</button>
   </div>
 </div>
 
 <script>
-/* ============================================================
-   CONFIGURATION PAR DÉFAUT
-   ============================================================ */
 const MODEL = "agnes-video-2.5-flash";
 const BASE_URL = "https://apihub.agnes-ai.com";
 const NUM_SCENES = 5;
@@ -100,7 +92,6 @@ const CLIP_DURATION = 12;
 let photoBase64 = null;
 let isGenerating = false;
 
-// Structure de données par défaut
 let appData = {
   projectName: "Mon Épisode 1",
   apiKey: "",
@@ -114,9 +105,6 @@ let appData = {
   ]
 };
 
-/* ============================================================
-   INITIALISATION & UI
-   ============================================================ */
 function initUI() {
   const container = document.getElementById('scenesContainer');
   container.innerHTML = "";
@@ -149,7 +137,7 @@ document.getElementById('saveProjectBtn').addEventListener('click', () => {
   
   localStorage.setItem('agnes_api_key', appData.apiKey);
   localStorage.setItem('agnes_project_data', JSON.stringify(appData));
-  alert("✅ Projet sauvegardé dans le navigateur !");
+  alert("✅ Projet sauvegardé !");
 });
 
 const savedData = localStorage.getItem('agnes_project_data');
@@ -161,9 +149,6 @@ if (savedData) {
 }
 initUI();
 
-/* ============================================================
-   GESTION DE LA PHOTO
-   ============================================================ */
 document.getElementById('photoInput').addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -185,36 +170,27 @@ function checkReady() {
   document.getElementById('generateBtn').disabled = !(hasKey && hasPhoto && !isGenerating);
 }
 
-/* ============================================================
-   FONCTION D'UPLOAD PUBLIC (NOUVEAU)
-   ============================================================ */
 async function uploadImageToPublicUrl(base64Data) {
-  // Convertir le base64 en fichier Blob
   const res = await fetch(base64Data);
   const blob = await res.blob();
   
   const formData = new FormData();
   formData.append('file', blob, 'reference.jpg');
   
-  // Envoi vers le serveur gratuit tmpfiles.org
   const uploadRes = await fetch('https://tmpfiles.org/api/v1/upload', {
     method: 'POST',
     body: formData
   });
   
-  if (!uploadRes.ok) throw new Error("Erreur lors de l'upload de l'image");
+  if (!uploadRes.ok) throw new Error("Erreur d'upload de la photo");
   const data = await uploadRes.json();
   
-  // Transformer l'URL pour avoir le lien direct de l'image
   let directUrl = data.data.url.replace('http://', 'https://');
   directUrl = directUrl.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
   
   return directUrl;
 }
 
-/* ============================================================
-   GENERATION DES CLIPS
-   ============================================================ */
 document.getElementById('generateBtn').addEventListener('click', async () => {
   if (isGenerating) return;
   
@@ -231,11 +207,9 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
   let ffmpegFiles = [];
   let publicImageUrl = "";
 
-  // 1. Upload de la photo une seule fois pour toute la série
   try {
     updateStatus(`Préparation de la photo de référence...`);
     publicImageUrl = await uploadImageToPublicUrl(photoBase64);
-    console.log("Image en ligne :", publicImageUrl);
   } catch (err) {
     updateStatus(`❌ Erreur d'envoi de la photo : ${err.message}`);
     isGenerating = false;
@@ -243,7 +217,6 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
     return;
   }
 
-  // 2. Génération des 5 scènes
   for (let i = 0; i < appData.scenes.length; i++) {
     const scene = appData.scenes[i];
     updateStatus(`Génération de la scène ${i+1}/${NUM_SCENES}... (Patientez)`);
@@ -251,7 +224,7 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
     const fullPrompt = `${stylePrompt} ${scene.prompt}`;
     
     try {
-      const videoUrl = await generateClip(apiKey, fullPrompt, CLIP_DURATION, publicImageUrl);
+      const videoUrl = await generateClipWithRetry(apiKey, fullPrompt, CLIP_DURATION, publicImageUrl);
       results.push({ index: i, url: videoUrl, dialogue: scene.dialogue });
       
       document.getElementById('clipList').innerHTML += `
@@ -280,9 +253,27 @@ function updateStatus(msg) {
   document.getElementById('status').innerText = msg;
 }
 
-/* ============================================================
-   APPEL API AGNES (MODIFIÉ POUR UTILISER L'URL)
-   ============================================================ */
+// --- FONCTION AVEC RÉESSAI AUTOMATIQUE (BACKOFF) ---
+async function generateClipWithRetry(apiKey, prompt, seconds, imageUrl, maxRetries = 5) {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      return await generateClip(apiKey, prompt, seconds, imageUrl);
+    } catch (err) {
+      // Si c'est une erreur 503 ou 429 (surcharge), on attend et on réessaie
+      if (err.message.includes("503") || err.message.includes("429")) {
+        if (attempt === maxRetries) throw new Error("Serveur surchargé après plusieurs tentatives.");
+        
+        // Attente exponentielle : 2s, puis 4s, 8s, 16s...
+        const waitTime = Math.pow(2, attempt) * 1000; 
+        updateStatus(`⏳ Serveur surchargé (503). Nouvelle tentative dans ${waitTime/1000}s... (${attempt}/${maxRetries})`);
+        await new Promise(r => setTimeout(r, waitTime));
+      } else {
+        throw err; // Si c'est une autre erreur (ex: 400), on arrête tout de suite
+      }
+    }
+  }
+}
+
 async function generateClip(apiKey, prompt, seconds, imageUrl) {
   const createRes = await fetch(`${BASE_URL}/v1/videos`, {
     method: 'POST',
@@ -294,20 +285,18 @@ async function generateClip(apiKey, prompt, seconds, imageUrl) {
       mode: 'reference',
       size: '720P',
       aspect_ratio: '9:16',
-      images: [imageUrl] // <--- On envoie le lien HTTP au lieu du base64
+      images: [imageUrl]
     })
   });
 
   if (!createRes.ok) {
-    const errorBody = await createRes.text();
-    throw new Error(`API (${createRes.status})`);
+    throw new Error(`${createRes.status}`);
   }
   
   const data = await createRes.json();
   const videoId = data.video_id || data.id;
   if (!videoId) throw new Error("Pas de video_id retourné");
 
-  // Attente de la génération (Polling)
   for (let attempt = 0; attempt < 150; attempt++) {
     await new Promise(r => setTimeout(r, 3000));
     
@@ -321,12 +310,9 @@ async function generateClip(apiKey, prompt, seconds, imageUrl) {
     if (pollData.status === 'completed' && pollData.url) return pollData.url;
     if (pollData.status === 'failed') throw new Error("Échec côté serveur");
   }
-  throw new Error("Timeout de génération");
+  throw new Error("Timeout");
 }
 
-/* ============================================================
-   LECTEUR AVEC SOUS-TITRES ET TTS (VOIX OFF)
-   ============================================================ */
 function renderVideoPreview(url, dialogue) {
   const area = document.getElementById('previewArea');
   area.innerHTML = `
