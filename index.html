@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1a2e">
+<title>Studio Série 3D - TikTok</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Studio Série 3D","short_name":"Studio3D","start_url":".","display":"standalone","background_color":"#0f0f1a","theme_color":"#1a1a2e","icons":[{"src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iNTAiIGZpbGw9IiNmZjZiOWQiLz48dGV4dCB4PSI1MCIgeT0iNjAiIGZvbnQtc2l6ZT0iNDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiPvCfkL08L3RleHQ+PC9zdmc+","sizes":"192x192","type":"image/svg+xml"}]}'>
+<style>
+  :root { --bg:#0f0f1a; --card:#1a1a2e; --accent:#ff6b9d; --text:#e8e8f0; --border:#333; }
+  * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+  body { background:var(--bg); color:var(--text); margin:0; padding:16px; padding-bottom:80px; display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .card { background:var(--card); padding:20px; border-radius:16px; width:100%; max-width:600px; box-shadow:0 8px 32px rgba(0,0,0,.4); }
+  h1 { font-size:1.4rem; margin:0 0 4px; color:var(--accent); display:flex; align-items:center; gap:8px; }
+  .sub { font-size:.8rem; opacity:.7; margin-bottom:16px; }
+  label { display:block; font-size:.85rem; margin:12px 0 4px; opacity:.85; font-weight:600; }
+  input[type="text"], input[type="password"], textarea, select { width:100%; padding:10px; background:#12121f; border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:.9rem; }
+  textarea { resize:vertical; min-height:60px; }
+  textarea:focus, input:focus { outline:none; border-color:var(--accent); }
+  .row { display:flex; gap:12px; margin-top:12px; }
+  .row > * { flex:1; }
+  .scene-box { border:1px solid var(--border); padding:12px; border-radius:8px; margin-bottom:12px; background:#151525; }
+  .scene-title { font-size:.8rem; color:var(--accent); font-weight:bold; margin-bottom:8px; text-transform:uppercase; letter-spacing:1px; }
+  .btn { width:100%; padding:14px; border:none; border-radius:10px; background:var(--accent); color:#111; font-weight:700; font-size:1rem; cursor:pointer; margin-top:16px; transition:0.2s; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .btn-secondary { background:transparent; border:1px solid var(--accent); color:var(--accent); }
+  .btn-small { padding:8px; font-size:.8rem; margin-top:8px; width:auto; }
+  .top-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  #status { margin-top:12px; font-size:.85rem; min-height:20px; padding:10px; background:#12121f; border-radius:8px; border-left:3px solid var(--accent); }
+  .preview-area { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+  .video-wrapper { position:relative; width:100%; border-radius:10px; overflow:hidden; background:#000; aspect-ratio:9/16; max-height:400px; margin:0 auto; }
+  .video-wrapper video { width:100%; height:100%; object-fit:cover; }
+  .subtitle-overlay { position:absolute; bottom:20px; left:10px; right:10px; text-align:center; color:white; font-weight:bold; text-shadow:1px 1px 2px black; font-size:1.1rem; pointer-events:none; }
+  .clip-list { margin-top:8px; font-size:.8rem; }
+  .clip-list div { padding:6px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="top-bar">
+    <h1>🎬 Studio Série 3D</h1>
+    <button class="btn btn-secondary btn-small" id="saveProjectBtn">💾 Sauvegarder</button>
+  </div>
+  <div class="sub">Projet : <input type="text" id="projectName" value="Mon Épisode 1" style="width:auto; display:inline-block; padding:4px 8px; font-size:.8rem;"></div>
+
+  <!-- CONFIG API -->
+  <label>🔑 Clé API Agnes (sauvegardée localement)</label>
+  <input type="password" id="apiKeyInput" placeholder="Colle ta clé API ici...">
+
+  <!-- PHOTO DE REFERENCE -->
+  <label>📸 Photo de référence (Personnage principal)</label>
+  <input type="file" id="photoInput" accept="image/*" style="padding:10px; background:#12121f; border:1px dashed var(--border); border-radius:8px; width:100%;">
+  <div id="photoPreview" style="margin-top:8px; display:none;">
+    <img id="refImg" style="width:100px; border-radius:8px; border:1px solid var(--accent);">
+    <span style="font-size:0.8rem; color:#4caf50; margin-left:8px;">✅ Photo prête</span>
+  </div>
+
+  <!-- STYLE -->
+  <label>🎨 Style de l'animation</label>
+  <select id="styleSelect">
+    <option value="3D Pixar animation style, highly detailed textures, realistic hair, soft cinematic lighting, expressive faces, mixed-race African/European characters, warm sunset colors, seaside promenade, bougainvillea flowers.">3D Type Pixar / Métis (Tes images)</option>
+    <option value="3D Disney animation style, bright colors, magical lighting, cute characters, fairytale background.">3D Type Disney</option>
+    <option value="2D Studio Ghibli animation, hand-drawn style, lush nature, nostalgic atmosphere, soft pastel colors.">2D Type Ghibli</option>
+  </select>
+
+  <hr style="border-color:var(--border); margin:20px 0;">
+
+  <!-- SCENES ET DIALOGUES -->
+  <div id="scenesContainer">
+    <!-- Généré par JS -->
+  </div>
+
+  <button class="btn" id="generateBtn" disabled>🎥 Générer la vidéo (5 scènes x 12s)</button>
+  <div id="status">En attente de la photo et de la clé API...</div>
+</div>
+
+<!-- RESULTATS -->
+<div class="card" id="resultCard" style="display:none;">
+  <h2 style="font-size:1.1rem; color:var(--accent); margin-top:0;">🎞️ Résultats (Clips de 12s)</h2>
+  <div class="preview-area" id="previewArea"></div>
+  <div class="clip-list" id="clipList"></div>
+  
+  <div style="margin-top:16px; padding:12px; background:#12121f; border-radius:8px;">
+    <p style="font-size:0.85rem; margin:0 0 8px;">💡 <b>Assemblage final (60s) :</b> Télécharge les clips, mets-les dans un dossier, et utilise la commande FFmpeg ci-dessous (ou utilise CapCut).</p>
+    <code id="ffmpegCmd" style="display:block; background:#000; padding:8px; border-radius:4px; font-size:0.75rem; word-break:break-all; color:#a5d6a7; margin-bottom:8px;"></code>
+    <button class="btn btn-secondary btn-small" onclick="navigator.clipboard.writeText(document.getElementById('ffmpegCmd').innerText)">📋 Copier la commande FFmpeg</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIGURATION PAR DÉFAUT
+   ============================================================ */
+const MODEL = "agnes-video-2.5-flash";
+const BASE_URL = "https://apihub.agnes-ai.com";
+const NUM_SCENES = 5;
+const CLIP_DURATION = 12;
+
+let photoBase64 = null;
+let isGenerating = false;
+
+// Structure de données par défaut
+let appData = {
+  projectName: "Mon Épisode 1",
+  apiKey: "",
+  style: "",
+  scenes: [
+    { id: 1, prompt: "Plan large, la femme promène le bébé sur la promenade au bord de mer. Lumière dorée du coucher du soleil.", dialogue: "Quelle belle soirée..." },
+    { id: 2, prompt: "Gros plan sur le bébé métis aux cheveux bouclés qui regarde autour de lui avec de grands yeux curieux.", dialogue: "Oh, regarde maman !" },
+    { id: 3, prompt: "La femme s'arrête, regarde au loin avec une expression de tristesse, les sourcils légèrement froncés.", dialogue: "Pourquoi il est parti ?" },
+    { id: 4, prompt: "Le bébé tend sa petite main vers le visage de sa mère pour la consoler.", dialogue: "Ne sois pas triste." },
+    { id: 5, prompt: "La femme esquisse un petit sourire triste en tenant la main du bébé, fond flou des fleurs de bougainvilliers roses.", dialogue: "Tu as raison, on va s'en sortir." }
+  ]
+};
+
+/* ============================================================
+   INITIALISATION & UI
+   ============================================================ */
+function initUI() {
+  const container = document.getElementById('scenesContainer');
+  container.innerHTML = "";
+  
+  appData.scenes.forEach((scene, index) => {
+    const div = document.createElement('div');
+    div.className = 'scene-box';
+    div.innerHTML = `
+      <div class="scene-title">Scène ${index + 1}</div>
+      <label>Prompt visuel (Anglais recommandé)</label>
+      <textarea id="prompt_${index}" rows="2" placeholder="Description de l'action et de la caméra...">${scene.prompt}</textarea>
+      <label>Dialogue (Français - pour TTS et sous-titres)</label>
+      <input type="text" id="dialogue_${index}" value="${scene.dialogue}" placeholder="Texte prononcé par le personnage...">
+    `;
+    container.appendChild(div);
+    
+    // Event listeners pour sauvegarder les modifications en direct
+    document.getElementById(`prompt_${index}`).addEventListener('input', (e) => appData.scenes[index].prompt = e.target.value);
+    document.getElementById(`dialogue_${index}`).addEventListener('input', (e) => appData.scenes[index].dialogue = e.target.value);
+  });
+
+  // Restaurer les autres champs
+  document.getElementById('apiKeyInput').value = appData.apiKey || localStorage.getItem('agnes_api_key') || "";
+  document.getElementById('styleSelect').value = appData.style || document.getElementById('styleSelect').value;
+  document.getElementById('projectName').value = appData.projectName;
+}
+
+// Sauvegarde Locale
+document.getElementById('saveProjectBtn').addEventListener('click', () => {
+  appData.apiKey = document.getElementById('apiKeyInput').value;
+  appData.style = document.getElementById('styleSelect').value;
+  appData.projectName = document.getElementById('projectName').value;
+  
+  localStorage.setItem('agnes_api_key', appData.apiKey);
+  localStorage.setItem('agnes_project_data', JSON.stringify(appData));
+  alert("✅ Projet sauvegardé dans le navigateur !");
+});
+
+// Charger le projet au démarrage
+const savedData = localStorage.getItem('agnes_project_data');
+if (savedData) {
+  try {
+    const parsed = JSON.parse(savedData);
+    if (parsed.scenes && parsed.scenes.length === 5) appData = parsed;
+  } catch(e) {}
+}
+initUI();
+
+/* ============================================================
+   GESTION DE LA PHOTO
+   ============================================================ */
+document.getElementById('photoInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    photoBase64 = ev.target.result;
+    document.getElementById('refImg').src = photoBase64;
+    document.getElementById('photoPreview').style.display = 'block';
+    checkReady();
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('apiKeyInput').addEventListener('input', checkReady);
+
+function checkReady() {
+  const hasKey = document.getElementById('apiKeyInput').value.trim().length > 10;
+  const hasPhoto = photoBase64 !== null;
+  document.getElementById('generateBtn').disabled = !(hasKey && hasPhoto && !isGenerating);
+}
+
+/* ============================================================
+   GENERATION DES CLIPS
+   ============================================================ */
+document.getElementById('generateBtn').addEventListener('click', async () => {
+  if (isGenerating) return;
+  
+  const apiKey = document.getElementById('apiKeyInput').value.trim();
+  const stylePrompt = document.getElementById('styleSelect').value;
+  
+  isGenerating = true;
+  document.getElementById('generateBtn').disabled = true;
+  document.getElementById('resultCard').style.display = 'block';
+  document.getElementById('previewArea').innerHTML = "";
+  document.getElementById('clipList').innerHTML = "";
+  
+  const results = [];
+  let ffmpegFiles = [];
+
+  for (let i = 0; i < appData.scenes.length; i++) {
+    const scene = appData.scenes[i];
+    updateStatus(`Génération de la scène ${i+1}/${NUM_SCENES}...`);
+    
+    const fullPrompt = `${stylePrompt} ${scene.prompt}`;
+    
+    try {
+      const videoUrl = await generateClip(apiKey, fullPrompt, CLIP_DURATION);
+      results.push({ index: i, url: videoUrl, dialogue: scene.dialogue });
+      
+      document.getElementById('clipList').innerHTML += `
+        <div>
+          <span>✅ Scène ${i+1}</span>
+          <a href="${videoUrl}" target="_blank" style="color:var(--accent); font-weight:bold;">Télécharger</a>
+        </div>`;
+      
+      ffmpegFiles.push(`file 'scene${i+1}.mp4'`);
+      
+      // Aperçu du dernier clip généré
+      renderVideoPreview(videoUrl, scene.dialogue);
+      
+    } catch (err) {
+      updateStatus(`❌ Erreur Scène ${i+1} : ${err.message}`);
+      document.getElementById('clipList').innerHTML += `<div style="color:#ff6b6b">❌ Scène ${i+1} : Échec</div>`;
+    }
+  }
+
+  updateStatus(`✅ Terminé ! ${results.length}/${NUM_SCENES} clips générés.`);
+  document.getElementById('generateBtn').disabled = false;
+  isGenerating = false;
+
+  // Préparer la commande FFmpeg
+  document.getElementById('ffmpegCmd').innerText = `ffmpeg -f concat -safe 0 -i liste.txt -c copy video_finale.mp4\n\n# (Créez un fichier 'liste.txt' avec ces lignes :)\n${ffmpegFiles.join('\n')}`;
+});
+
+function updateStatus(msg) {
+  document.getElementById('status').innerText = msg;
+}
+
+/* ============================================================
+   APPEL API AGNES
+   ============================================================ */
+async function generateClip(apiKey, prompt, seconds) {
+  const createRes = await fetch(`${BASE_URL}/v1/videos`, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: MODEL,
+      prompt: prompt,
+      seconds: String(seconds),
+      mode: 'reference',
+      size: '720P',
+      aspect_ratio: '9:16',
+      images: [photoBase64]
+    })
+  });
+
+  if (!createRes.ok) throw new Error(`API Erreur (${createRes.status})`);
+  const data = await createRes.json();
+  const videoId = data.video_id;
+  if (!videoId) throw new Error("Pas de video_id");
+
+  // Polling
+  for (let attempt = 0; attempt < 120; attempt++) {
+    await new Promise(r => setTimeout(r, 3000));
+    const pollRes = await fetch(`${BASE_URL}/agnesapi?video_id=${videoId}&model_name=${MODEL}`, {
+      headers: { 'Authorization': `Bearer ${apiKey}` }
+    });
+    
+    if (!pollRes.ok) continue;
+    const pollData = await pollRes.json();
+    
+    if (pollData.status === 'completed' && pollData.url) return pollData.url;
+    if (pollData.status === 'failed') throw new Error("Génération échouée côté serveur");
+  }
+  throw new Error("Timeout");
+}
+
+/* ============================================================
+   LECTEUR AVEC SOUS-TITRES ET TTS (VOIX OFF)
+   ============================================================ */
+function renderVideoPreview(url, dialogue) {
+  const area = document.getElementById('previewArea');
+  area.innerHTML = `
+    <div class="video-wrapper">
+      <video id="mainVideo" src="${url}" controls autoplay loop muted playsinline></video>
+      <div class="subtitle-overlay" id="subtitleOverlay">${dialogue}</div>
+    </div>
+    <button class="btn btn-secondary" style="margin-top:8px;" onclick="playWithVoice('${dialogue.replace(/'/g, "\\'")}')">🔊 Écouter avec la voix off (TTS)</button>
+  `;
+}
+
+// Synthèse vocale (Web Speech API)
+function playWithVoice(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel(); // Stoppe la voix précédente
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'fr-FR';
+    utterance.rate = 1.0; // Vitesse normale
+    utterance.pitch = 1.0;
+    
+    // Chercher une voix française de bonne qualité
+    const voices = window.speechSynthesis.getVoices();
+    const frVoice = voices.find(v => v.lang === 'fr-FR' && v.name.includes('Google')) || voices.find(v => v.lang.startsWith('fr'));
+    if (frVoice) utterance.voice = frVoice;
+
+    window.speechSynthesis.speak(utterance);
+  } else {
+    alert("La synthèse vocale n'est pas supportée par votre navigateur.");
+  }
+}
+
+// Charger les voix au démarrage
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+}
+</script>
+
+</body>
+</html>
