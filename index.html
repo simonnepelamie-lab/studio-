@@ -4,107 +4,132 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#1a1a2e">
-<title>Studio Série 3D - TikTok</title>
-<link rel="manifest" href='data:application/manifest+json,{"name":"Studio Série 3D","short_name":"Studio3D","start_url":".","display":"standalone","background_color":"#0f0f1a","theme_color":"#1a1a2e","icons":[{"src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iNTAiIGZpbGw9IiNmZjZiOWQiLz48dGV4dCB4PSI1MCIgeT0iNjAiIGZvbnQtc2l6ZT0iNDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiPvCfkL08L3RleHQ+PC9zdmc+","sizes":"192x192","type":"image/svg+xml"}]}'>
+<title>Studio Vidéo IA</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Studio Vidéo IA","short_name":"StudioIA","start_url":".","display":"standalone","background_color":"#0f0f1a","theme_color":"#1a1a2e","icons":[{"src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iNTAiIGZpbGw9IiNmZjZiOWQiLz48dGV4dCB4PSI1MCIgeT0iNjAiIGZvbnQtc2l6ZT0iNDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiPvCfkL08L3RleHQ+PC9zdmc+","sizes":"192x192","type":"image/svg+xml"}]}'>
 <style>
-  :root { --bg:#0f0f1a; --card:#1a1a2e; --accent:#ff6b9d; --text:#e8e8f0; --border:#333; }
+  :root { --bg:#0f0f1a; --card:#1a1a2e; --accent:#ff6b9d; --text:#e8e8f0; --border:#333; --success:#4caf50; --error:#ff6b6b; }
   * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
   body { background:var(--bg); color:var(--text); margin:0; padding:16px; padding-bottom:80px; display:flex; flex-direction:column; align-items:center; gap:16px; }
   .card { background:var(--card); padding:20px; border-radius:16px; width:100%; max-width:600px; box-shadow:0 8px 32px rgba(0,0,0,.4); }
-  h1 { font-size:1.4rem; margin:0 0 4px; color:var(--accent); display:flex; align-items:center; gap:8px; }
+  h1 { font-size:1.4rem; margin:0 0 4px; color:var(--accent); }
   .sub { font-size:.8rem; opacity:.7; margin-bottom:16px; }
   label { display:block; font-size:.85rem; margin:12px 0 4px; opacity:.85; font-weight:600; }
-  input[type="text"], input[type="password"], textarea, select { width:100%; padding:10px; background:#12121f; border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:.9rem; }
+  input[type="text"], input[type="password"], textarea { width:100%; padding:12px; background:#12121f; border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:.9rem; outline:none; }
   textarea { resize:vertical; min-height:60px; }
-  textarea:focus, input:focus { outline:none; border-color:var(--accent); }
-  .row { display:flex; gap:12px; margin-top:12px; }
-  .row > * { flex:1; }
+  input:focus, textarea:focus { border-color:var(--accent); }
+  
+  /* Boutons de style */
+  .style-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .style-btn { background:#12121f; border:1px solid var(--border); color:var(--text); padding:8px 12px; border-radius:20px; font-size:0.8rem; cursor:pointer; transition:0.2s; }
+  .style-btn.active { background:var(--accent); color:#111; border-color:var(--accent); font-weight:bold; }
+
   .scene-box { border:1px solid var(--border); padding:12px; border-radius:8px; margin-bottom:12px; background:#151525; }
-  .scene-title { font-size:.8rem; color:var(--accent); font-weight:bold; margin-bottom:8px; text-transform:uppercase; letter-spacing:1px; }
-  .btn { width:100%; padding:14px; border:none; border-radius:10px; background:var(--accent); color:#111; font-weight:700; font-size:1rem; cursor:pointer; margin-top:16px; transition:0.2s; }
-  .btn:disabled { opacity:.4; cursor:not-allowed; }
-  .btn-secondary { background:transparent; border:1px solid var(--accent); color:var(--accent); }
-  .btn-small { padding:8px; font-size:.8rem; margin-top:8px; width:auto; }
+  .scene-title { font-size:.8rem; color:var(--accent); font-weight:bold; margin-bottom:8px; text-transform:uppercase; }
+  .btn { width:100%; padding:15px; border:none; border-radius:10px; background:var(--accent); color:#111; font-weight:800; font-size:1rem; cursor:pointer; margin-top:16px; transition:0.2s; }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .btn-secondary { background:transparent; border:2px solid var(--accent); color:var(--accent); font-weight:700; }
+  .btn-small { padding:10px; font-size:.8rem; margin-top:8px; width:auto; }
+  .flex-row { display:flex; gap:12px; align-items:center; }
   .top-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
-  #status { margin-top:12px; font-size:.85rem; min-height:20px; padding:10px; background:#12121f; border-radius:8px; border-left:3px solid var(--accent); }
+  #status { margin-top:12px; font-size:.85rem; min-height:20px; padding:12px; background:#12121f; border-radius:8px; border-left:4px solid var(--accent); font-weight:bold; }
   .preview-area { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
   .video-wrapper { position:relative; width:100%; border-radius:10px; overflow:hidden; background:#000; aspect-ratio:9/16; max-height:400px; margin:0 auto; }
   .video-wrapper video { width:100%; height:100%; object-fit:cover; }
-  .subtitle-overlay { position:absolute; bottom:20px; left:10px; right:10px; text-align:center; color:white; font-weight:bold; text-shadow:1px 1px 2px black; font-size:1.1rem; pointer-events:none; }
-  .clip-list { margin-top:8px; font-size:.8rem; }
-  .clip-list div { padding:6px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; }
+  .subtitle-overlay { position:absolute; bottom:20px; left:10px; right:10px; text-align:center; color:white; font-weight:900; text-shadow:2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; font-size:1.2rem; pointer-events:none; }
+  .clip-list { margin-top:8px; font-size:.9rem; }
+  .clip-list div { padding:8px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+  .loading-dots::after { content: ''; animation: dots 1.5s steps(5, end) infinite; }
+  @keyframes dots { 0%, 20% { content: ''; } 40% { content: '.'; } 60% { content: '..'; } 80%, 100% { content: '...'; } }
 </style>
 </head>
 <body>
 
 <div class="card">
   <div class="top-bar">
-    <h1>🎬 Studio Série 3D</h1>
-    <button class="btn btn-secondary btn-small" id="saveProjectBtn">💾 Sauvegarder</button>
+    <h1>🎬 Studio Vidéo IA</h1>
   </div>
-  <div class="sub">Projet : <input type="text" id="projectName" value="Mon Épisode 1" style="width:auto; display:inline-block; padding:4px 8px; font-size:.8rem;"></div>
-
-  <label>🔑 Clé API Agnes (sauvegardée localement)</label>
+  
+  <label>🔑 Clé API Agnes</label>
   <input type="password" id="apiKeyInput" placeholder="Colle ta clé API ici...">
 
   <label>📸 Photo de référence (Personnage principal)</label>
   <input type="file" id="photoInput" accept="image/*" style="padding:10px; background:#12121f; border:1px dashed var(--border); border-radius:8px; width:100%;">
-  <div id="photoPreview" style="margin-top:8px; display:none;">
-    <img id="refImg" style="width:100px; border-radius:8px; border:1px solid var(--accent);">
-    <span style="font-size:0.8rem; color:#4caf50; margin-left:8px;">✅ Photo prête</span>
+  <div id="photoPreview" style="margin-top:8px; display:none; align-items:center; gap:10px;">
+    <img id="refImg" style="width:80px; border-radius:8px; border:2px solid var(--accent);">
+    <span style="font-size:0.9rem; color:var(--success); font-weight:bold;">✅ Photo chargée</span>
   </div>
 
-  <label>🎨 Style de l'animation</label>
-  <select id="styleSelect">
-    <option value="3D Pixar animation style, highly detailed textures, realistic hair, soft cinematic lighting, expressive faces, mixed-race African/European characters, warm sunset colors, seaside promenade, bougainvillea flowers.">3D Type Pixar / Métis (Tes images)</option>
-    <option value="3D Disney animation style, bright colors, magical lighting, cute characters, fairytale background.">3D Type Disney</option>
-    <option value="2D Studio Ghibli animation, hand-drawn style, lush nature, nostalgic atmosphere, soft pastel colors.">2D Type Ghibli</option>
-  </select>
+  <label>🎨 Choisis ton style (Boutons)</label>
+  <div class="style-grid" id="styleButtons">
+    <button class="style-btn active" data-style="3D Pixar animation style, highly detailed textures, realistic hair, soft cinematic lighting, expressive faces, mixed-race characters, warm sunset colors.">3D Pixar</button>
+    <button class="style-btn" data-style="2D stickman animation, black line drawing on pure white background, minimalist, hand-drawn style, no shading, no color, simple dot eyes, flat 2D animation.">Stickman</button>
+    <button class="style-btn" data-style="Live-action cinematic style, photorealistic, TV series aesthetic, 8k resolution, dramatic lighting, highly detailed face.">Réaliste / TV</button>
+    <button class="style-btn" data-style="3D cartoon character, sticker art style, bold black outlines, flat shading, cute and expressive.">Cartoon contours</button>
+    <button class="style-btn" data-style="Internet meme style, Wojak drawing, simple black and white 2D sketch.">Mème</button>
+    <button class="style-btn" data-style="2D vector flat design illustration, whiteboard animation style, clean lines, solid colors.">Infographie</button>
+    <button class="style-btn" data-style="Japanese anime style, 2D animation, vibrant colors, detailed background.">Anime 2D</button>
+    <button class="style-btn" data-style="Cyberpunk neon flat illustration, dark purple background, glowing pink and blue lights, futuristic tech.">Cyberpunk</button>
+  </div>
+
+  <label>✍️ OU écris ton propre style (Prioritaire sur les boutons)</label>
+  <input type="text" id="customStyle" placeholder="Ex: Style Minecraft, aquarelle, etc.">
 
   <hr style="border-color:var(--border); margin:20px 0;">
 
-  <div id="scenesContainer">
+  <div class="flex-row" style="justify-content:space-between;">
+    <h2 style="font-size:1.1rem; color:var(--accent); margin:0;">🎞️ Scènes (Max 60s)</h2>
+    <button class="btn btn-secondary btn-small" id="clearScenesBtn" style="margin:0;">🗑️ Effacer tout</button>
+  </div>
+
+  <div id="scenesContainer" style="margin-top:12px;">
     <!-- Généré par JS -->
   </div>
 
-  <button class="btn" id="generateBtn" disabled>🎥 Générer la vidéo (5 scènes x 12s)</button>
-  <div id="status">En attente de la photo et de la clé API...</div>
+  <button class="btn" id="generateBtn" disabled>🎥 Générer la vidéo complète</button>
+  <div id="status">Prêt à démarrer.</div>
 </div>
 
 <div class="card" id="resultCard" style="display:none;">
-  <h2 style="font-size:1.1rem; color:var(--accent); margin-top:0;">🎞️ Résultats (Clips de 12s)</h2>
+  <h2 style="font-size:1.1rem; color:var(--accent); margin-top:0;">✅ Résultats</h2>
   <div class="preview-area" id="previewArea"></div>
   <div class="clip-list" id="clipList"></div>
   
-  <div style="margin-top:16px; padding:12px; background:#12121f; border-radius:8px;">
-    <p style="font-size:0.85rem; margin:0 0 8px;">💡 <b>Assemblage final (60s) :</b> Télécharge les clips et utilise un logiciel comme CapCut.</p>
-    <code id="ffmpegCmd" style="display:block; background:#000; padding:8px; border-radius:4px; font-size:0.75rem; word-break:break-all; color:#a5d6a7; margin-bottom:8px;"></code>
+  <div style="margin-top:20px; padding:15px; background:#12121f; border-radius:8px; border:1px solid var(--accent);">
+    <p style="font-size:0.9rem; margin:0 0 8px;"><b>💡 Étape suivante :</b> Télécharge les clips ci-dessus, assemble-les avec CapCut (gratuit) ou utilise la commande FFmpeg ci-dessous.</p>
+    <code id="ffmpegCmd" style="display:block; background:#000; padding:10px; border-radius:6px; font-size:0.75rem; word-break:break-all; color:var(--success); margin-bottom:10px;"></code>
     <button class="btn btn-secondary btn-small" onclick="navigator.clipboard.writeText(document.getElementById('ffmpegCmd').innerText)">📋 Copier la commande FFmpeg</button>
   </div>
 </div>
 
 <script>
+/* ============================================================
+   CONFIGURATION
+   ============================================================ */
 const MODEL = "agnes-video-2.5-flash";
 const BASE_URL = "https://apihub.agnes-ai.com";
 const NUM_SCENES = 5;
-const CLIP_DURATION = 12;
+const CLIP_DURATION = 12; 
 
 let photoBase64 = null;
 let isGenerating = false;
+let selectedStyle = "3D Pixar animation style, highly detailed textures, realistic hair, soft cinematic lighting, expressive faces, mixed-race characters, warm sunset colors.";
 
+// Données par défaut (Sauvegardées automatiquement)
 let appData = {
-  projectName: "Mon Épisode 1",
   apiKey: "",
-  style: "",
+  customStyle: "",
   scenes: [
-    { id: 1, prompt: "Plan large, la femme promène le bébé sur la promenade au bord de mer. Lumière dorée du coucher du soleil.", dialogue: "Quelle belle soirée..." },
-    { id: 2, prompt: "Gros plan sur le bébé métis aux cheveux bouclés qui regarde autour de lui avec de grands yeux curieux.", dialogue: "Oh, regarde maman !" },
-    { id: 3, prompt: "La femme s'arrête, regarde au loin avec une expression de tristesse, les sourcils légèrement froncés.", dialogue: "Pourquoi il est parti ?" },
-    { id: 4, prompt: "Le bébé tend sa petite main vers le visage de sa mère pour la consoler.", dialogue: "Ne sois pas triste." },
-    { id: 5, prompt: "La femme esquisse un petit sourire triste en tenant la main du bébé, fond flou des fleurs de bougainvilliers roses.", dialogue: "Tu as raison, on va s'en sortir." }
+    { prompt: "Plan large, la femme promène le bébé sur la promenade au bord de mer. Lumière dorée du coucher du soleil.", dialogue: "Quelle belle soirée..." },
+    { prompt: "Gros plan sur le bébé métis aux cheveux bouclés qui regarde autour de lui avec de grands yeux curieux.", dialogue: "Oh, regarde maman !" },
+    { prompt: "La femme s'arrête, regarde au loin avec une expression de tristesse, les sourcils légèrement froncés.", dialogue: "Pourquoi il est parti ?" },
+    { prompt: "Le bébé tend sa petite main vers le visage de sa mère pour la consoler.", dialogue: "Ne sois pas triste." },
+    { prompt: "La femme esquisse un petit sourire triste en tenant la main du bébé, fond flou des fleurs de bougainvilliers roses.", dialogue: "Tu as raison, on va s'en sortir." }
   ]
 };
 
+/* ============================================================
+   INITIALISATION & SAUVEGARDE
+   ============================================================ */
 function initUI() {
   const container = document.getElementById('scenesContainer');
   container.innerHTML = "";
@@ -113,42 +138,64 @@ function initUI() {
     const div = document.createElement('div');
     div.className = 'scene-box';
     div.innerHTML = `
-      <div class="scene-title">Scène ${index + 1}</div>
+      <div class="scene-title">Scène ${index + 1} (${CLIP_DURATION}s)</div>
       <label>Prompt visuel (Anglais recommandé)</label>
-      <textarea id="prompt_${index}" rows="2" placeholder="Description de l'action et de la caméra...">${scene.prompt}</textarea>
-      <label>Dialogue (Français - pour TTS et sous-titres)</label>
-      <input type="text" id="dialogue_${index}" value="${scene.dialogue}" placeholder="Texte prononcé par le personnage...">
+      <textarea id="prompt_${index}" rows="2" placeholder="Description de l'action...">${scene.prompt}</textarea>
+      <label>Dialogue (Voix off & Sous-titres)</label>
+      <input type="text" id="dialogue_${index}" value="${scene.dialogue}" placeholder="Texte prononcé...">
     `;
     container.appendChild(div);
     
-    document.getElementById(`prompt_${index}`).addEventListener('input', (e) => appData.scenes[index].prompt = e.target.value);
-    document.getElementById(`dialogue_${index}`).addEventListener('input', (e) => appData.scenes[index].dialogue = e.target.value);
+    document.getElementById(`prompt_${index}`).addEventListener('input', (e) => { appData.scenes[index].prompt = e.target.value; saveData(); });
+    document.getElementById(`dialogue_${index}`).addEventListener('input', (e) => { appData.scenes[index].dialogue = e.target.value; saveData(); });
   });
 
-  document.getElementById('apiKeyInput').value = appData.apiKey || localStorage.getItem('agnes_api_key') || "";
-  document.getElementById('styleSelect').value = appData.style || document.getElementById('styleSelect').value;
-  document.getElementById('projectName').value = appData.projectName;
+  document.getElementById('apiKeyInput').value = appData.apiKey || "";
+  document.getElementById('customStyle').value = appData.customStyle || "";
+  
+  // Gestion des boutons de style
+  document.querySelectorAll('.style-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedStyle = btn.getAttribute('data-style');
+    });
+  });
+
+  checkReady();
 }
 
-document.getElementById('saveProjectBtn').addEventListener('click', () => {
+function saveData() {
   appData.apiKey = document.getElementById('apiKeyInput').value;
-  appData.style = document.getElementById('styleSelect').value;
-  appData.projectName = document.getElementById('projectName').value;
-  
-  localStorage.setItem('agnes_api_key', appData.apiKey);
-  localStorage.setItem('agnes_project_data', JSON.stringify(appData));
-  alert("✅ Projet sauvegardé !");
-});
+  appData.customStyle = document.getElementById('customStyle').value;
+  localStorage.setItem('agnes_studio_data', JSON.stringify(appData));
+}
 
-const savedData = localStorage.getItem('agnes_project_data');
-if (savedData) {
+// Charger les données au démarrage
+const saved = localStorage.getItem('agnes_studio_data');
+if (saved) {
   try {
-    const parsed = JSON.parse(savedData);
+    const parsed = JSON.parse(saved);
     if (parsed.scenes && parsed.scenes.length === 5) appData = parsed;
   } catch(e) {}
 }
 initUI();
 
+// Effacer les scènes
+document.getElementById('clearScenesBtn').addEventListener('click', () => {
+  if(confirm("Effacer tous les textes des 5 scènes ?")) {
+    appData.scenes.forEach((s, i) => {
+      s.prompt = ""; s.dialogue = "";
+      document.getElementById(`prompt_${i}`).value = "";
+      document.getElementById(`dialogue_${i}`).value = "";
+    });
+    saveData();
+  }
+});
+
+/* ============================================================
+   GESTION DE LA PHOTO ET DES CHAMPS
+   ============================================================ */
 document.getElementById('photoInput').addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -156,13 +203,14 @@ document.getElementById('photoInput').addEventListener('change', (e) => {
   reader.onload = (ev) => {
     photoBase64 = ev.target.result;
     document.getElementById('refImg').src = photoBase64;
-    document.getElementById('photoPreview').style.display = 'block';
+    document.getElementById('photoPreview').style.display = 'flex';
     checkReady();
   };
   reader.readAsDataURL(file);
 });
 
-document.getElementById('apiKeyInput').addEventListener('input', checkReady);
+document.getElementById('apiKeyInput').addEventListener('input', () => { saveData(); checkReady(); });
+document.getElementById('customStyle').addEventListener('input', saveData);
 
 function checkReady() {
   const hasKey = document.getElementById('apiKeyInput').value.trim().length > 10;
@@ -170,32 +218,34 @@ function checkReady() {
   document.getElementById('generateBtn').disabled = !(hasKey && hasPhoto && !isGenerating);
 }
 
+/* ============================================================
+   FONCTION D'UPLOAD PUBLIC
+   ============================================================ */
 async function uploadImageToPublicUrl(base64Data) {
   const res = await fetch(base64Data);
   const blob = await res.blob();
-  
   const formData = new FormData();
   formData.append('file', blob, 'reference.jpg');
   
-  const uploadRes = await fetch('https://tmpfiles.org/api/v1/upload', {
-    method: 'POST',
-    body: formData
-  });
+  const uploadRes = await fetch('https://tmpfiles.org/api/v1/upload', { method: 'POST', body: formData });
+  if (!uploadRes.ok) throw new Error("Erreur d'hébergement de la photo");
   
-  if (!uploadRes.ok) throw new Error("Erreur d'upload de la photo");
   const data = await uploadRes.json();
-  
-  let directUrl = data.data.url.replace('http://', 'https://');
-  directUrl = directUrl.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
-  
+  let directUrl = data.data.url.replace('http://', 'https://').replace('tmpfiles.org/', 'tmpfiles.org/dl/');
   return directUrl;
 }
 
+/* ============================================================
+   GÉNÉRATION PRINCIPALE
+   ============================================================ */
 document.getElementById('generateBtn').addEventListener('click', async () => {
   if (isGenerating) return;
   
   const apiKey = document.getElementById('apiKeyInput').value.trim();
-  const stylePrompt = document.getElementById('styleSelect').value;
+  const custom = document.getElementById('customStyle').value.trim();
+  
+  // Si le champ personnalisé est rempli, on l'utilise, sinon on utilise le bouton sélectionné
+  const finalStylePrompt = custom !== "" ? custom : selectedStyle;
   
   isGenerating = true;
   document.getElementById('generateBtn').disabled = true;
@@ -208,7 +258,7 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
   let publicImageUrl = "";
 
   try {
-    updateStatus(`Préparation de la photo de référence...`);
+    updateStatus(`⏳ Préparation de la photo de référence...`);
     publicImageUrl = await uploadImageToPublicUrl(photoBase64);
   } catch (err) {
     updateStatus(`❌ Erreur d'envoi de la photo : ${err.message}`);
@@ -219,9 +269,12 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
 
   for (let i = 0; i < appData.scenes.length; i++) {
     const scene = appData.scenes[i];
-    updateStatus(`Génération de la scène ${i+1}/${NUM_SCENES}... (Patientez)`);
     
-    const fullPrompt = `${stylePrompt} ${scene.prompt}`;
+    // Si le prompt est vide, on saute la scène
+    if(scene.prompt.trim() === "") continue;
+
+    updateStatus(`🎬 Génération de la scène ${i+1}/${NUM_SCENES}<span class="loading-dots"></span>`);
+    const fullPrompt = `${finalStylePrompt} ${scene.prompt}`;
     
     try {
       const videoUrl = await generateClipWithRetry(apiKey, fullPrompt, CLIP_DURATION, publicImageUrl);
@@ -230,19 +283,19 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
       document.getElementById('clipList').innerHTML += `
         <div>
           <span>✅ Scène ${i+1}</span>
-          <a href="${videoUrl}" target="_blank" style="color:var(--accent); font-weight:bold;">Télécharger</a>
+          <a href="${videoUrl}" target="_blank" style="color:var(--accent); font-weight:bold; text-decoration:none;">Télécharger</a>
         </div>`;
       
       ffmpegFiles.push(`file 'scene${i+1}.mp4'`);
       renderVideoPreview(videoUrl, scene.dialogue);
       
     } catch (err) {
-      updateStatus(`❌ Erreur Scène ${i+1} : ${err.message}`);
-      document.getElementById('clipList').innerHTML += `<div style="color:#ff6b6b">❌ Scène ${i+1} : Échec (${err.message})</div>`;
+      updateStatus(`❌ Erreur Scène ${i+1}`);
+      document.getElementById('clipList').innerHTML += `<div style="color:var(--error)">❌ Scène ${i+1} : Échec (${err.message})</div>`;
     }
   }
 
-  updateStatus(`✅ Terminé ! ${results.length}/${NUM_SCENES} clips générés.`);
+  updateStatus(`✅ Terminé ! Tu peux télécharger tes clips.`);
   document.getElementById('generateBtn').disabled = false;
   isGenerating = false;
 
@@ -250,25 +303,24 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
 });
 
 function updateStatus(msg) {
-  document.getElementById('status').innerText = msg;
+  document.getElementById('status').innerHTML = msg;
 }
 
-// --- FONCTION AVEC RÉESSAI AUTOMATIQUE (BACKOFF) ---
+/* ============================================================
+   RÉESSAI AUTOMATIQUE (SI SERVEUR 503)
+   ============================================================ */
 async function generateClipWithRetry(apiKey, prompt, seconds, imageUrl, maxRetries = 5) {
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       return await generateClip(apiKey, prompt, seconds, imageUrl);
     } catch (err) {
-      // Si c'est une erreur 503 ou 429 (surcharge), on attend et on réessaie
       if (err.message.includes("503") || err.message.includes("429")) {
-        if (attempt === maxRetries) throw new Error("Serveur surchargé après plusieurs tentatives.");
-        
-        // Attente exponentielle : 2s, puis 4s, 8s, 16s...
+        if (attempt === maxRetries) throw new Error("Serveur surchargé.");
         const waitTime = Math.pow(2, attempt) * 1000; 
-        updateStatus(`⏳ Serveur surchargé (503). Nouvelle tentative dans ${waitTime/1000}s... (${attempt}/${maxRetries})`);
+        updateStatus(`⏳ Serveur occupé. Nouvelle tentative dans ${waitTime/1000}s... (${attempt}/${maxRetries})`);
         await new Promise(r => setTimeout(r, waitTime));
       } else {
-        throw err; // Si c'est une autre erreur (ex: 400), on arrête tout de suite
+        throw err;
       }
     }
   }
@@ -279,27 +331,19 @@ async function generateClip(apiKey, prompt, seconds, imageUrl) {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: MODEL,
-      prompt: prompt,
-      seconds: String(seconds),
-      mode: 'reference',
-      size: '720P',
-      aspect_ratio: '9:16',
-      images: [imageUrl]
+      model: MODEL, prompt: prompt, seconds: String(seconds),
+      mode: 'reference', size: '720P', aspect_ratio: '9:16', images: [imageUrl]
     })
   });
 
-  if (!createRes.ok) {
-    throw new Error(`${createRes.status}`);
-  }
+  if (!createRes.ok) throw new Error(`${createRes.status}`);
   
   const data = await createRes.json();
   const videoId = data.video_id || data.id;
-  if (!videoId) throw new Error("Pas de video_id retourné");
+  if (!videoId) throw new Error("Pas de video_id");
 
   for (let attempt = 0; attempt < 150; attempt++) {
     await new Promise(r => setTimeout(r, 3000));
-    
     const pollRes = await fetch(`${BASE_URL}/agnesapi?video_id=${videoId}&model_name=${MODEL}`, {
       headers: { 'Authorization': `Bearer ${apiKey}` }
     });
@@ -308,19 +352,22 @@ async function generateClip(apiKey, prompt, seconds, imageUrl) {
     const pollData = await pollRes.json();
     
     if (pollData.status === 'completed' && pollData.url) return pollData.url;
-    if (pollData.status === 'failed') throw new Error("Échec côté serveur");
+    if (pollData.status === 'failed') throw new Error("Échec génération");
   }
   throw new Error("Timeout");
 }
 
+/* ============================================================
+   LECTEUR & VOIX OFF
+   ============================================================ */
 function renderVideoPreview(url, dialogue) {
   const area = document.getElementById('previewArea');
   area.innerHTML = `
     <div class="video-wrapper">
       <video id="mainVideo" src="${url}" controls autoplay loop muted playsinline></video>
-      <div class="subtitle-overlay" id="subtitleOverlay">${dialogue}</div>
+      <div class="subtitle-overlay">${dialogue}</div>
     </div>
-    <button class="btn btn-secondary" style="margin-top:8px;" onclick="playWithVoice('${dialogue.replace(/'/g, "\\'")}')">🔊 Écouter avec la voix off (TTS)</button>
+    <button class="btn btn-secondary" style="margin-top:8px;" onclick="playWithVoice('${dialogue.replace(/'/g, "\\'")}')">🔊 Écouter la voix off</button>
   `;
 }
 
@@ -331,21 +378,12 @@ function playWithVoice(text) {
     utterance.lang = 'fr-FR';
     utterance.rate = 1.0;
     utterance.pitch = 1.0;
-    
     const voices = window.speechSynthesis.getVoices();
     const frVoice = voices.find(v => v.lang === 'fr-FR' && v.name.includes('Google')) || voices.find(v => v.lang.startsWith('fr'));
     if (frVoice) utterance.voice = frVoice;
-
     window.speechSynthesis.speak(utterance);
-  } else {
-    alert("La synthèse vocale n'est pas supportée par votre navigateur.");
   }
 }
-
-if ('speechSynthesis' in window) {
-  window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
-}
 </script>
-
 </body>
 </html>
